@@ -1,92 +1,53 @@
 # MediSlot – Clinic Appointment Booking System
 
-**ITUE301 | Open-Book Practical Examination | Set B**  
-**CHARUSAT – DEPSTAR**
+**ITUE301 – Open Book Practical Examination | Set B**
 
-## 1. Project Overview
+## Project Overview
 
-MediSlot is a full-stack clinic appointment booking system developed using React, Express.js, Node.js and MongoDB.
+MediSlot is a full-stack clinic appointment booking system that allows patients to book and manage doctor appointments. Doctors can manage appointment availability and update appointment statuses.
 
-It allows patients to register, log in, view available doctors, book appointments and track or cancel their bookings. Doctors can manage their availability and update appointment statuses.
+## Technologies Used
 
-### Key Features
+- **Frontend:** React, Vite, JavaScript, CSS
+- **Backend:** Node.js, Express.js
+- **Database:** MongoDB, Mongoose
+- **Authentication:** JWT, bcryptjs
+- **Caching:** NodeCache
+- **API Testing:** Postman
 
-- Patient registration and JWT-based login.
-- Role-based access for patients and doctors.
-- Doctor listing with in-memory caching.
-- Appointment booking with automatic fee calculation.
-- Prevention of duplicate bookings for the same doctor, date and time slot.
-- Appointment cancellation and status management.
-- Lazy-loaded Doctor Panel.
-- Asynchronous appointment reminder using Node.js EventEmitter.
-
-## 2. Technology Stack
-
-| Layer | Technologies |
-|---|---|
-| Frontend | React, Vite, React Router |
-| Backend | Node.js, Express.js |
-| Database | MongoDB, Mongoose |
-| Authentication | JWT, bcryptjs |
-| API requests | Axios |
-| Caching | node-cache |
-| Background processing | Node.js EventEmitter |
-
-## 3. Project Structure
+## Project Structure
 
 ```text
-medIslot/
-│
-├── backend/
-│   ├── config/
-│   ├── controllers/
-│   ├── events/
-│   ├── listeners/
-│   ├── middleware/
-│   ├── models/
-│   ├── routes/
-│   ├── .env.example
-│   ├── seedDoctors.js
-│   ├── server.js
-│   └── package.json
-│
+itue301-exam-d25dce154-c/
 ├── frontend/
-│   ├── src/
-│   │   ├── components/
-│   │   ├── context/
-│   │   ├── pages/
-│   │   └── services/
-│   └── package.json
-│
-├── .gitignore
-└── README.md
+├── backend/
+├── README.md
+└── .gitignore
 ```
 
-## 4. Installation and Setup
+## Setup and Run Instructions
 
 ### Prerequisites
 
 - Node.js and npm
-- MongoDB Community Server or MongoDB Atlas
+- MongoDB running locally
 - Git
 
-### Step 1: Clone the repository
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/RashiFofaria10/itue301-exam-d25dce154-c.git
 cd itue301-exam-d25dce154-c
 ```
 
-### Step 2: Backend setup
+### 2. Backend setup
 
 ```bash
 cd backend
 npm install
 ```
 
-Create a `.env` file inside the backend folder using `.env.example` as a reference.
-
-Configure:
+Create a `.env` file using `backend/.env.example` and configure:
 
 ```env
 PORT=5000
@@ -101,234 +62,257 @@ Start the backend:
 node server.js
 ```
 
-The backend runs at:
+Backend runs at `http://localhost:5000`.
 
-`http://localhost:5000`
+### 3. Frontend setup
 
-### Step 3: Database setup
-
-1. Start MongoDB locally or configure a MongoDB Atlas connection.
-2. Set the correct connection string in `backend/.env`.
-3. Run the doctor seed script:
-
-```bash
-node seedDoctors.js
-```
-
-This inserts the sample doctors into the database.
-
-### Step 4: Frontend setup
-
-Open another terminal:
+Open another terminal from the project root:
 
 ```bash
 cd frontend
 npm install
-```
-
-Create a `.env` file inside the frontend folder:
-
-```env
-VITE_API_URL=http://localhost:5000/api/v1
-```
-
-Start the frontend:
-
-```bash
 npm run dev
 ```
 
-Open `http://localhost:5173` in the browser.
+Open the frontend URL displayed by Vite, normally `http://localhost:5173`.
 
-## 5. Database Design
+## Main Features
 
-The application uses three MongoDB collections.
+- Patient registration and login with JWT authentication.
+- Doctor listing and availability management.
+- Appointment booking with server-side fee calculation.
+- Prevention of duplicate active bookings for the same doctor, date and time slot.
+- View and filter patient appointments.
+- Appointment cancellation.
+- Doctor appointment status management.
+- API response caching.
+- Asynchronous appointment reminder event handling.
 
-### User
+## API Endpoints
 
-- name – required
-- email – required, unique and lowercase
-- password – hashed using bcrypt
-- phone – 10-digit validation
-- role – patient, doctor or admin
-
-### Doctor
-
-- name – required
-- specialization – required
-- consultationFee – minimum ₹100 and maximum ₹5000
-- isAvailable – Boolean, default true
-
-### Appointment
-
-- appointmentNo – unique appointment identifier
-- patientId – reference to User
-- doctorId – reference to Doctor
-- date – appointment date
-- timeSlot – allowed appointment slot
-- visitType – in-person or video
-- fee – calculated by the backend
-- status – booked, checked-in, in-consultation, completed or cancelled
-
-All schemas use Mongoose timestamps.
-
-### Indexes
-
-- `{ doctorId: 1, date: 1, timeSlot: 1 }`
-- `{ patientId: 1, date: -1 }`
-
-## 6. Appointment Business Rules
-
-Allowed appointment slots:
-
-`09:00, 09:30, 10:00, 10:30, 11:00, 11:30, 12:00, 12:30`
-
-### Fee calculation
-
-- In-person visit: 100% of the doctor's consultation fee.
-- Video visit: 80% of the doctor's consultation fee, rounded to the nearest rupee.
-
-Example: If the consultation fee is ₹500, the video consultation fee is ₹400.
-
-The backend calculates the fee and does not trust the fee submitted by the client.
-
-### Booking validation
-
-- A doctor must exist and be available.
-- A doctor cannot have two active appointments in the same date and time slot.
-- Cancelled appointments do not block a slot.
-- Only appointments with status `booked` can be cancelled.
-- Appointment status transitions must follow:
-
-`booked → checked-in → in-consultation → completed`
-
-## 7. REST API Endpoints
-
-Base URL: `/api/v1`
-
-| Method | Endpoint | Access | Purpose |
-|---|---|---|---|
-| POST | `/auth/register` | Public | Register patient |
-| POST | `/auth/login` | Public | Login and generate JWT |
-| GET | `/doctors` | Public | Get all doctors |
-| PATCH | `/doctors/:id` | Doctor | Update doctor availability |
-| POST | `/appointments` | Patient | Book appointment |
-| GET | `/appointments/my` | Patient | Get patient's appointments |
-| PATCH | `/appointments/:id/cancel` | Owner | Cancel appointment |
-| PATCH | `/appointments/:id/status` | Doctor | Update appointment status |
-
-## 8. Authentication and Middleware
-
-The backend uses JWT authentication and bcrypt password hashing.
-
-- **requestLogger:** Logs HTTP method, route, response status and response time for every request.
-- **authGuard:** Verifies the Bearer JWT and attaches the authenticated user's ID and role.
-- **authorize:** Restricts routes based on user roles.
-- **validateAppointment:** Validates appointment data before database operations.
-- **404 handler:** Handles unknown routes.
-- **Global error handler:** Returns structured JSON error responses.
-
-Password hashes are never included in API responses.
-
-### Richardson Maturity Model
-
-The API reaches **Level 2** of the Richardson Maturity Model because it uses resource-based URLs, HTTP methods such as GET, POST and PATCH, and appropriate HTTP status codes. It does not implement hypermedia controls required for Level 3.
-
-## 9. Lazy Loading and Bundle Performance
-
-The Doctor Panel is loaded using React `lazy()` and `Suspense`. This creates a separate JavaScript chunk that is downloaded when the Doctor Panel route is accessed.
-
-### Bundle size comparison
-
-| Build | Main JavaScript bundle size |
-|---|---|
-| Before lazy loading | [Enter actual size] |
-| After lazy loading | [Enter actual size] |
-
-The separate Doctor Panel chunk is visible in the Vite production build output.
-
-The Network tab was used with Slow 3G throttling to observe the lazy-loaded chunk.
-
-## 10. In-Memory Caching
-
-The application uses `node-cache` to cache the doctor list.
-
-- Cache key: `doctors:all`
-- TTL: 60 seconds
-- `X-Cache: MISS` – data retrieved from MongoDB.
-- `X-Cache: HIT` – data retrieved from cache.
-
-When a doctor updates availability, the cached doctor list is invalidated so that the next request retrieves updated data.
-
-### Response-time measurements
-
-Record the actual Postman response times in milliseconds.
-
-| Request | Cache status | Response time (ms) |
+| Method | Endpoint | Description |
 |---|---|---|
-| 1 | MISS | [Enter] |
-| 2 | MISS | [Enter] |
-| 3 | MISS | [Enter] |
-| 4 | HIT | [Enter] |
-| 5 | HIT | [Enter] |
-| 6 | HIT | [Enter] |
+| POST | `/api/v1/auth/register` | Register a patient |
+| POST | `/api/v1/auth/login` | Login |
+| GET | `/api/v1/doctors` | Get doctors |
+| PATCH | `/api/v1/doctors/:id` | Update doctor |
+| POST | `/api/v1/appointments` | Book appointment |
+| GET | `/api/v1/appointments/my` | Get patient appointments |
+| PATCH | `/api/v1/appointments/:id/cancel` | Cancel appointment |
+| PATCH | `/api/v1/appointments/:id/status` | Update appointment status |
 
-**Average MISS time:** [Enter average] ms
+## Richardson Maturity Model
 
-**Average HIT time:** [Enter average] ms
+The MediSlot REST API follows **Richardson Maturity Model Level 2**.
 
-**Interpretation:** Cached requests reduce database access and generally return faster than requests that retrieve the doctor list directly from MongoDB.
+- Resources are identified through meaningful URLs.
+- HTTP methods such as GET, POST and PATCH represent operations.
+- HTTP status codes communicate outcomes.
+- JSON is used for request and response data.
 
-## 11. Event-Driven Asynchronous Processing
+### HTTP Status Codes
 
-MediSlot uses a custom class extending Node.js `EventEmitter`.
+| Status Code | Meaning | Usage |
+|---|---|---|
+| 200 | OK | Successful GET or update request |
+| 201 | Created | Appointment successfully booked |
+| 400 | Bad Request | Invalid request data |
+| 401 | Unauthorized | Authentication required |
+| 403 | Forbidden | Insufficient permissions |
+| 404 | Not Found | Requested resource not found |
+| 409 | Conflict | Duplicate active appointment slot |
+| 500 | Internal Server Error | Unexpected server error |
 
-After an appointment is successfully saved, the backend emits the `appointment-booked` event with appointment details.
+The API does not implement HATEOAS links, so it does not reach Level 3.
 
-The reminder listener:
+## Lazy Loading and Bundle Size
 
-1. Receives the appointment event.
-2. Logs `[REMINDER] start` with a timestamp.
-3. Simulates an SMS reminder using a 2-second delay.
-4. Logs `[REMINDER] done` with a timestamp.
-5. Catches and logs listener errors.
+DoctorPanel is loaded using React lazy loading and Suspense. This creates a separate JavaScript chunk that is downloaded when the DoctorPanel route is accessed.
 
-The API sends its HTTP 201 response without waiting for the background reminder to finish.
+### Production Build Measurements
 
-## 12. Scaling Analysis
+| Build Output | Size | Gzip Size |
+|---|---:|---:|
+| Main JavaScript bundle | 343.31 kB | 111.19 kB |
+| DoctorPanel chunk | 2.37 kB | 0.86 kB |
+| CSS bundle | 12.86 kB | 3.48 kB |
+| HTML file | 0.45 kB | 0.29 kB |
 
-If MediSlot runs on three backend instances behind a load balancer, each instance has its own in-memory cache. Cache updates on one instance will not automatically invalidate the other instances, so Redis can be used as a shared cache.
+**Build command:**
 
-An in-process EventEmitter only works within its own instance. A shared message broker such as RabbitMQ or Redis-based messaging can distribute events across instances.
+```bash
+npm run build
+```
 
-Two instances may simultaneously pass the slot-clash check before either saves an appointment. A database-level atomic reservation mechanism, transaction or appropriate unique constraint is needed to prevent this race condition.
+The build completed successfully, transforming 2,287 modules in 4.48 seconds.
 
-The backend should remain stateless, with shared external services for caching, events and coordinated booking operations.
+## API Response Caching
 
-## 13. Error Handling and Testing
+NodeCache is used to cache doctor-list responses for **60 seconds (TTL)**. This reduces repeated database queries and improves response performance.
 
-The API handles common database and request errors:
+### Cache Configuration
 
-- Validation errors return HTTP 400.
-- Duplicate key errors return HTTP 409.
-- Invalid ObjectId errors return HTTP 400.
-- Missing or invalid JWT returns HTTP 401.
-- Unauthorized role or ownership returns HTTP 403.
-- Unknown routes return HTTP 404.
-- Unexpected server errors return HTTP 500.
+| Property | Value |
+|---|---|
+| Caching library | NodeCache |
+| Cached resource | Doctor list |
+| Cache TTL | 60 seconds |
+| Cache status header | `X-Cache` |
+| Cache MISS value | `MISS` |
+| Cache HIT value | `HIT` |
+| Cache invalidation | When doctor information is updated |
 
-API functionality was tested using Thunder Client/Postman.
+### 1. Cache MISS
 
-## 14. Conclusion
+A **Cache MISS** occurs when the requested data is not available in the cache.
 
-MediSlot provides a full-stack appointment management solution using React, Express.js and MongoDB. It implements role-based authentication, appointment validation, duplicate booking prevention, lazy loading, in-memory caching and asynchronous event-driven reminders.
+**Working process:**
 
-The project demonstrates frontend architecture, REST API development, database design, authentication, performance optimization and backend scalability concepts.
+1. Client sends a GET request to `/api/v1/doctors`.
+2. Server checks NodeCache for the requested data.
+3. The requested data is not found in the cache.
+4. Server fetches doctor information from MongoDB.
+5. Retrieved data is stored in NodeCache.
+6. Server returns the response with the header `X-Cache: MISS`.
 
-## 15. Repository
+| Parameter | Cache MISS |
+|---|---|
+| Request | First request when cache is empty or expired |
+| Data source | MongoDB |
+| Database query | Required |
+| Cache operation | Fetch and store data |
+| Response header | `X-Cache: MISS` |
+| HTTP status | 200 OK |
 
-**GitHub:** https://github.com/RashiFofaria10/ITUE301-EXAM-D25DCE154-C
+**Example response header:**
 
-**Branch:** `main`
+```http
+X-Cache: MISS
+```
 
-**Final commit SHA:** Update this with the latest commit SHA after all final changes are pushed.
+### 2. Cache HIT
+
+A **Cache HIT** occurs when the requested data is already available in the cache and has not expired.
+
+**Working process:**
+
+1. Client sends the same GET request to `/api/v1/doctors`.
+2. Server checks NodeCache.
+3. The requested data is found in the cache.
+4. Server retrieves the data directly from NodeCache.
+5. No additional database query is required for the cached response.
+6. Server returns the response with the header `X-Cache: HIT`.
+
+| Parameter | Cache HIT |
+|---|---|
+| Request | Repeated request within the TTL |
+| Data source | NodeCache |
+| Database query | Not required for the cached response |
+| Cache operation | Retrieve existing cached data |
+| Response header | `X-Cache: HIT` |
+| HTTP status | 200 OK |
+
+**Example response header:**
+
+```http
+X-Cache: HIT
+```
+
+### 3. Cache MISS vs Cache HIT Comparison
+
+| Comparison | Cache MISS | Cache HIT |
+|---|---|---|
+| Data available in cache | No | Yes |
+| Data retrieved from | MongoDB | NodeCache |
+| Database query | Required | Not required |
+| Cache operation | Fetch and store | Retrieve cached data |
+| Response header | `X-Cache: MISS` | `X-Cache: HIT` |
+| Expected response time | Relatively higher | Relatively lower |
+| Performance | Requires database access | Avoids repeated database access |
+
+### 4. Cache Response Timing Table
+
+Response times are measured using the response-time display in Postman.
+
+| Request | Cache Status | Response Time |
+|---|---|---|
+| First GET request | MISS | Enter actual value (ms) |
+| Second GET request | HIT | Enter actual value (ms) |
+| Third GET request | HIT | Enter actual value (ms) |
+
+**Observation:** A cache HIT is generally faster than a cache MISS because the response is served from memory rather than requiring a database query. Actual response times depend on the system and network conditions.
+
+### 5. Cache Expiration and Invalidation
+
+| Scenario | Cache Behaviour |
+|---|---|
+| First request with empty cache | MISS |
+| Repeated request within 60 seconds | HIT |
+| Request after 60-second expiration | MISS |
+| Doctor information updated | Related doctor cache is invalidated |
+| Request after cache invalidation | MISS, followed by fresh data being cached |
+
+### Cache Testing Using Postman
+
+The cache implementation can be verified using the following steps:
+
+1. Send `GET http://localhost:5000/api/v1/doctors`.
+2. Check the response headers and verify `X-Cache: MISS`.
+3. Send the same GET request again within 60 seconds.
+4. Verify that the response header changes to `X-Cache: HIT`.
+5. Compare the response times displayed by Postman.
+6. Verify cache invalidation after updating doctor information.
+
+**Conclusion:** NodeCache improves API performance by reducing repeated database access. The `X-Cache` response header makes cache behaviour observable and testable through Postman.
+
+## Event-Driven Processing
+
+Node.js EventEmitter is used to handle appointment reminder processing asynchronously.
+
+After an appointment is successfully saved, the appointment event is emitted. A listener handles the reminder process separately, allowing the API response to be returned without waiting for reminder processing to finish.
+
+The terminal output demonstrates that the appointment response is logged before the reminder completion message:
+
+```text
+[REMINDER] done
+```
+
+This demonstrates non-blocking event-driven processing.
+
+## Scaling Analysis
+
+For three backend instances:
+
+| Component | Scaling Approach |
+|---|---|
+| Backend | Deploy three independent Node.js/Express instances |
+| Load Balancing | Distribute incoming requests among instances |
+| Database | Use a shared MongoDB database |
+| Caching | Replace instance-local NodeCache with shared Redis |
+| Database Performance | Use indexes for frequently queried fields |
+| Appointment Conflicts | Use database-level constraints and atomic operations |
+| Event Processing | Use a shared message queue for reliable processing |
+
+### Scaling Benefits
+
+- Each backend instance can process incoming API requests independently.
+- A load balancer distributes traffic among instances.
+- A shared MongoDB database maintains consistent appointment data.
+- Shared Redis maintains consistent cached data across instances.
+- Database indexes improve query performance.
+- Atomic database operations help prevent duplicate bookings across instances.
+- A message queue improves reliability of asynchronous processing.
+
+## Environment Variables and Security
+
+- The repository includes `backend/.env.example` as a configuration template.
+- Actual `.env` files containing secrets are excluded from Git using `.gitignore`.
+- Passwords are hashed using bcryptjs.
+- JWT is used for authentication and protected API access.
+- Backend validation and authorization middleware protect API operations.
+
+## Conclusion
+
+MediSlot demonstrates a full-stack appointment booking system with React-based frontend development, REST API integration, JWT authentication, MongoDB data management, lazy loading, caching and asynchronous event processing.
+
+The project demonstrates practical implementation of web development concepts, database management, API design, performance optimization and application scalability.
