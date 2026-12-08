@@ -73,8 +73,8 @@ medIslot/
 ### Step 1: Clone the repository
 
 ```bash
-git clone https://github.com/RashiFofaria10/ITUE301-EXAM-D25DCE154-C.git
-cd ITUE301-EXAM-D25DCE154-C
+git clone https://github.com/RashiFofaria10/itue301-exam-d25dce154-c.git
+cd itue301-exam-d25dce154-c
 ```
 
 ### Step 2: Backend setup
