@@ -1,15 +1,29 @@
+
 const Doctor = require("../models/Doctor");
+const cache = require("../config/cache");
 
 // GET ALL DOCTORS
 const getDoctors = async (req, res, next) => {
   try {
+    const cachedDoctors = cache.get("doctors");
+
+    if (cachedDoctors) {
+      res.set("X-Cache", "HIT");
+      return res.status(200).json(cachedDoctors);
+    }
+
     const doctors = await Doctor.find().sort({ name: 1 });
 
-    res.status(200).json({
+    const result = {
       success: true,
       count: doctors.length,
       doctors
-    });
+    };
+
+    cache.set("doctors", result);
+
+    res.set("X-Cache", "MISS");
+    res.status(200).json(result);
   } catch (error) {
     next(error);
   }
@@ -18,17 +32,9 @@ const getDoctors = async (req, res, next) => {
 // UPDATE DOCTOR
 const updateDoctor = async (req, res, next) => {
   try {
-    const { name, specialization, consultationFee, isAvailable } = req.body;
-
-    const updates = {};
-    if (name !== undefined) updates.name = name;
-    if (specialization !== undefined) updates.specialization = specialization;
-    if (consultationFee !== undefined) updates.consultationFee = consultationFee;
-    if (isAvailable !== undefined) updates.isAvailable = isAvailable;
-
     const doctor = await Doctor.findByIdAndUpdate(
       req.params.id,
-      { $set: updates },
+      req.body,
       { new: true, runValidators: true }
     );
 
@@ -38,6 +44,8 @@ const updateDoctor = async (req, res, next) => {
         message: "Doctor not found"
       });
     }
+
+    cache.del("doctors");
 
     res.status(200).json({
       success: true,
@@ -49,4 +57,7 @@ const updateDoctor = async (req, res, next) => {
   }
 };
 
-module.exports = { getDoctors, updateDoctor };
+module.exports = {
+  getDoctors,
+  updateDoctor
+};
